@@ -51,8 +51,7 @@ resolver.define('analyzeIssue',async ({payload})=>{
  const page=validatePage(payload?.pageId),keys=parseIssueKeys(payload?.issueKey);
  if(keys.length!==1)throw Error('Select one issue for AI analysis.');
  const [reference,issue]=await Promise.all([readPage(page),readIssue(keys[0])]);
- try{return {issueId:issue.id,...await analyzePair(reference,issue)};}
- catch{throw Error('AI analysis unavailable or source too large. Your rule-based scan remains available.');}
+ return {issueId:issue.id,...await analyzePair(reference,issue)};
 });
 resolver.define('requestReview',async ({payload,context})=>{
  if(payload?.confirmed!==true)throw Error('Explicit confirmation is required.');

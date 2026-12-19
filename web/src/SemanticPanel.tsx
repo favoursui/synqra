@@ -12,7 +12,12 @@ export function SemanticPanel({scan,live,busy}:{scan:ScanResult;live:boolean;bus
   setLoading(true);setAnalysis(null);setError('');setConfirmed(false);
   try{
    const {invoke}=await import('@forge/bridge');
-   setAnalysis(await invoke<Analysis>('analyzeIssue',{pageId:scan.spec.id,issueKey:key,confirmed:true}));
+   const response=await invoke<Analysis | {error:string}>('analyzeIssue',{pageId:scan.spec.id,issueKey:key,confirmed:true});
+   if ('error' in response) {
+    setError(response.error);
+   } else {
+    setAnalysis(response);
+   }
   }catch{setError('AI analysis could not be completed. Try again or use the rule-based findings.');}
   finally{setLoading(false);}
  }
