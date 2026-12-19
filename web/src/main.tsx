@@ -1,3 +1,4 @@
+import {invoke} from './invoke';
 import React,{useState,useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Activity,ArrowRight,CheckCircle2,FileText,GitCompareArrows,LayoutDashboard,Network,ScanLine,ShieldAlert,MessageSquare,History,Bookmark,Sparkles,Sun,Moon} from 'lucide-react';
@@ -22,7 +23,7 @@ function App(){
  const [result,setResult]=useState<ScanResult|null>(demo),[selected,setSelected]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [nav,setNav]=useState('Overview'),[filter,setFilter]=useState('all'),[reviews,setReviews]=useState<Review[]>([]),[confirm,setConfirm]=useState(false),[notice,setNotice]=useState('');
  const [history,setHistory]=useState<HistoryEntry[]>([]),[historyState,setHistoryState]=useState<'idle'|'loading'|'ready'|'error'>('idle');
- async function loadHistory(){setHistoryState('loading');try{if(window.parent===window)throw Error('Install Synqra in Jira.');const {invoke}=await import('@forge/bridge');setHistory(await invoke<HistoryEntry[]>('listHistory'));setHistoryState('ready');}catch{setHistoryState('error');}}
+ async function loadHistory(){setHistoryState('loading');try{if(window.parent===window)throw Error('Install Synqra in Jira.');setHistory(await invoke<HistoryEntry[]>('listHistory'));setHistoryState('ready');}catch{setHistoryState('error');}}
  const [discoveryNote,setDiscoveryNote]=useState('');
  async function livePageId(){
   if(window.parent===window)throw Error('Open Synqra from Jira Apps to scan live data.');
@@ -38,7 +39,7 @@ function App(){
    if(mode==='demo'){found=discoverIssueLinks({type:'doc',content:demoIssues.map(i=>({type:'inlineCard',attrs:{url:'/browse/'+i.id}}))},['https://demo.atlassian.net']);}
    else {
     const pageId=await livePageId();
-    const {invoke}=await import('@forge/bridge');
+
     found=await invoke<DiscoveryResult>('discoverIssues',{pageId});
    }
    if(found.keys.length)setKeys(found.keys.join(', '));
@@ -62,7 +63,7 @@ function App(){
     scanResult=assemble(sampleSpec,selectedIssues,unavailable.map(issueId=>({issueId,message:'Issue not in demo workspace.'})));
    } else {
     const pageId=await livePageId();
-    const {invoke}=await import('@forge/bridge');
+
     scanResult=await invoke<ScanResult>('scanWorkspace',{issueKeys:keys,pageId});
    }
    setResult(scanResult);
@@ -77,7 +78,7 @@ function App(){
    setBusy(false);
   }
  }
- async function request(f:Finding){if(!result||!confirm||busy||status(f.id)!=='open')return;setBusy(true);setError('');setNotice('');try{let note='Simulated review; no Jira data changed.';if(mode==='live'){const {invoke}=await import('@forge/bridge');const receipt=await invoke<{commentId:string;issueId:string;historySaved?:boolean}>('requestReview',{pageId:result.spec.id,issueKey:f.issueId,finding:f,confirmed:true});note=`Jira comment ${receipt.commentId} created on ${receipt.issueId}.`;if(receipt.historySaved===false)note+=' Personal history could not be saved.';}setReviews(old=>[{findingId:f.id,status:'review requested',time:new Date().toISOString(),note},...old]);setNotice(note);setConfirm(false);}catch(e){setError(e instanceof Error?e.message:'Review request not confirmed. Check Jira before retrying. Duplicate protection may delay another request.');}finally{setBusy(false);}}
+ async function request(f:Finding){if(!result||!confirm||busy||status(f.id)!=='open')return;setBusy(true);setError('');setNotice('');try{let note='Simulated review; no Jira data changed.';if(mode==='live'){const receipt=await invoke<{commentId:string;issueId:string;historySaved?:boolean}>('requestReview',{pageId:result.spec.id,issueKey:f.issueId,finding:f,confirmed:true});note=`Jira comment ${receipt.commentId} created on ${receipt.issueId}.`;if(receipt.historySaved===false)note+=' Personal history could not be saved.';}setReviews(old=>[{findingId:f.id,status:'review requested',time:new Date().toISOString(),note},...old]);setNotice(note);setConfirm(false);}catch(e){setError(e instanceof Error?e.message:'Review request not confirmed. Check Jira before retrying. Duplicate protection may delay another request.');}finally{setBusy(false);}}
  const dismiss=(f:Finding)=>{setReviews(old=>[{findingId:f.id,status:'dismissed',time:new Date().toISOString(),note:'Dismissed for this scan only.'},...old]);setConfirm(false);setNotice('Dismissed for this scan only; source data unchanged.');};
  async function openSource(path:string){try{const {router}=await import('@forge/bridge');await router.open(path);}catch(e){setError(e instanceof Error?e.message:'Unable to open source.');}}
  return <div className="shell"><aside className="sidebar"><div className="brand"><span className="logo"><GitCompareArrows size={22}/></span>synqra<span className="dot">.</span></div><div className="workspace">WORKSPACE</div><nav aria-label="Workspace navigation">{[['Overview',LayoutDashboard],['Conflicts',ShieldAlert],['Context',Network],['Saved',Bookmark],['Assistant',Sparkles],['Activity',History]].map(([label,Icon])=>{const I=Icon as typeof Activity;return <button key={String(label)} className={'nav '+(nav===label?'active':'')} aria-current={nav===label?'page':undefined} disabled={busy} onClick={()=>{setNav(String(label));resetReview();if(label==='Activity'&&mode==='live'&&historyState!=='loading')void loadHistory()}}><I size={18}/>{String(label)}</button>})}</nav><div className="asidefoot"><button className="nav theme-toggle" onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>} {theme==='dark'?'Light theme':'Dark theme'}</button><span>Synqra v0.12</span></div></aside><main><header><div className="crumb">Workspace <span>/</span> {nav}</div><div className="header-actions"><span className={'pill mode-pill '+mode}>{mode==='demo'?'Demo data':'Live workspace'}</span><div className="switch" aria-label="Workspace mode"><button aria-pressed={mode==='demo'} disabled={busy||historyState==='loading'} className={mode==='demo'?'chosen':''} onClick={()=>changeMode('demo')}>Demo</button><button aria-pressed={mode==='live'} disabled={busy||historyState==='loading'} className={mode==='live'?'chosen':''} onClick={()=>changeMode('live')}>Live</button></div></div></header><div className="heading"><div><h1>{pageMeta(nav).title}</h1><p>{pageMeta(nav).description}</p></div></div>

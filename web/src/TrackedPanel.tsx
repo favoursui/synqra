@@ -1,3 +1,4 @@
+import {invoke} from './invoke';
 import React,{useEffect,useState} from 'react';
 import {Bookmark,RefreshCw,Trash2} from 'lucide-react';
 import type {ScanResult} from '../../shared/workflow';
@@ -12,7 +13,7 @@ export function TrackedPanel({scan,live,busy}:{scan:ScanResult|null;live:boolean
   setLoading(true);setMessage('');setError('');
   try{
    if(window.parent===window)throw Error('Open the installed Forge app to use saved findings.');
-   const {invoke}=await import('@forge/bridge');
+
    if(action==='save'&&chosen&&scan){
     const receipt=await invoke<{token:string;monitoringRegistered:boolean}>('saveFinding',{pageId:scan.spec.id,issueKey:chosen.issueId,finding:chosen});
     setMessage(receipt.monitoringRegistered?'Finding saved. Update monitoring registered.':'Finding saved, but update monitoring could not be registered. Save again to retry.');

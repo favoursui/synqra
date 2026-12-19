@@ -1,3 +1,4 @@
+import {invoke} from './invoke';
 import React,{useState} from 'react';
 import {Sparkles} from 'lucide-react';
 import type {ScanResult} from '../../shared/workflow';
@@ -11,7 +12,7 @@ export function SemanticPanel({scan,live,busy}:{scan:ScanResult;live:boolean;bus
   if(!live||!confirmed||!key||loading||busy)return;
   setLoading(true);setAnalysis(null);setError('');setConfirmed(false);
   try{
-   const {invoke}=await import('@forge/bridge');
+
    const response=await invoke<Analysis | {error:string}>('analyzeIssue',{pageId:scan.spec.id,issueKey:key,confirmed:true});
    if ('error' in response) {
     setError(response.error);
