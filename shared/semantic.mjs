@@ -2,7 +2,10 @@ export function boundedText(text){if(typeof text!=='string'||!text.trim())throw 
 
 export function validateCandidates(raw,reference,issue){
  if(typeof raw!=='string'||raw.length>16000)throw Error('Invalid AI response.');
- let parsed;try{parsed=JSON.parse(raw);}catch{throw Error('Invalid AI response.');}
+ const fenced = raw.trim().match(/^```(?:json)?[ \t]*\r?\n([\s\S]+?)\r?\n```$/i);
+ let parsed;
+ try { parsed = JSON.parse(fenced ? fenced[1] : raw); }
+ catch { throw Error('Invalid AI response.'); }
  if(!parsed||!Array.isArray(parsed.findings)||parsed.findings.length>4)throw Error('Invalid AI response.');
  const findings=[],seen=new Set();let rejected=0;
  for(const f of parsed.findings){

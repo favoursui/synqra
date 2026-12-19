@@ -14,3 +14,9 @@ test("rejects invalid JSON",()=>assert.equal((()=>{try{validateCandidates('bad',
 test("rejects oversized inputs",()=>assert.equal((()=>{try{boundedText('a'.repeat(12001));return false}catch{return true}})(),true));
 test("rejects truncated model output",()=>assert.equal((()=>{try{responseText({choices:[{finish_reason:'length',message:{content:'{}'}}]});return false}catch{return true}})(),true));
 test("extracts text blocks",()=>assert.equal((()=>responseText({choices:[{finish_reason:'stop',message:{content:[{type:'text',text:'a'},{type:'text',text:'b'}]}}]})==='ab')(),true));
+
+test('accepts a single JSON code fence around otherwise valid evidence', () => {
+ const output = '```json\n' + json([valid]) + '\n```';
+ assert.equal(validateCandidates(output,refText,issueText).findings.length,1);
+ assert.throws(() => validateCandidates('Narration\n' + output,refText,issueText), /Invalid AI response/);
+});
