@@ -1,6 +1,6 @@
 export function makeRecord(pair,finding,at){
  const {pageId,issueKey}=pair;
- const fields=['maximum slippage','session timeout','api version','release date','authentication method'];
+ const fields=['maximum slippage','session timeout','api version','release date','authentication method','maximum login attempts','password minimum length'];
  if(typeof pageId!=='string'||!/^\d{1,24}$/.test(pageId)||typeof issueKey!=='string'||!/^[A-Z][A-Z0-9_]{0,29}-\d{1,12}$/.test(issueKey)||!fields.includes(finding?.field)||finding.id!==`${pageId}:${issueKey}:${finding.field}`||!Number.isFinite(Date.parse(at)))throw Error('Invalid finding.');
  return {pageId,issueKey,field:finding.field,savedAt:at};
 }

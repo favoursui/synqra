@@ -2,7 +2,7 @@ export type Source = { kind: 'Jira' | 'Confluence'; id: string; title: string; t
 export type Conflict = { id: string; field: string; expected: string; actual: string; evidence: [string, string]; severity: 'high' | 'medium'; };
 // Only compare explicitly paired resources with exact, unique structured fields.
 // Unknown units, missing fields and ambiguous duplicates are not treated as matches.
-const fields = ['maximum slippage', 'session timeout', 'api version', 'release date', 'authentication method'] as const;
+const fields = ['maximum slippage', 'session timeout', 'api version', 'release date', 'authentication method','maximum login attempts','password minimum length'] as const;
 function values(text: string, field: string) {
   const re = new RegExp(`^[ \t]*(?:[-*][ \t]*)?${field}[ \t]*:[ \t]*([^\\n]+)`, 'gim');
   return Array.from(text.matchAll(re), m => ({value:m[1].trim(), evidence:m[0].trim()}));
@@ -11,6 +11,10 @@ function normalize(field: string, value: string): string | null {
   const v=value.trim().toLowerCase().replace(/\s+/g,' ');
   if (field==='maximum slippage') {const m=v.match(/^(\d+(?:\.\d+)?)\s*%$/); return m ? String(Number(m[1]))+'%' : null;}
   if (field==='session timeout') {const m=v.match(/^(\d+(?:\.\d+)?)\s*(seconds?|minutes?|hours?)$/); return m ? String(Number(m[1])*(m[2].startsWith('hour')?3600:m[2].startsWith('minute')?60:1))+'s' : null;}
+  if (field==='maximum login attempts' || field==='password minimum length') {
+    const match = field==='maximum login attempts' ? v.match(/^(\d+)$/) : v.match(/^(\d+)\s+characters?$/);
+    return match ? match[1].replace(/^0+(?=\d)/,'') : null;
+  }
   if (field==='release date') {if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return null; const d=new Date(v+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===v?v:null;}
   return v || null;
 }
