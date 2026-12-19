@@ -21,7 +21,7 @@ export function RovoPanel({scan,live,busy}:{scan:ScanResult;live:boolean;busy:bo
   {!live?<p className="scanmeta">Available in the installed app when Rovo is enabled.</p>:!scan.issues.length?<p className="scanmeta">Scan a readable issue first.</p>:<>
    <label className="semantic-select">Jira issue<select value={issueKey} disabled={busy||opening} onChange={e=>{setIssueKey(e.target.value);setMessage('')}}>{scan.issues.map(i=><option key={i.id} value={i.id}>{i.id}: {i.title}</option>)}</select></label>
    <p className="scanmeta">Opens a new Rovo chat with the selected page ID and issue key. The assistant reads both sources again using your permissions.</p>
-   <div className="actions" style={{marginTop:12}}><button className="primary" disabled={busy||opening||!issueKey} onClick={()=>void launch()}><MessageSquare size={16}/>{opening?'Opening...':'Ask Synqra'}</button></div>
+   <div className="actions" style={{marginTop:12}}><button className="primary" disabled={busy||opening||!issueKey} onClick={()=>void launch()}><MessageSquare size={16}/>{opening?'Opening...':'Ask Synqra AI'}</button></div>
    {message&&<p role="status" className="notice">{message}</p>}
   </>}
  </section>;
