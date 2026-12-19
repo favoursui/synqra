@@ -88,7 +88,13 @@ These steps are for developers installing a copy from source. If Synqra is alrea
    forge login
    ```
 
-3. For a **new, unregistered copy only**, run `forge register Synqra`. This writes an app ID into `manifest.yml`. Preserve an existing registration when updating your app. The repository's manual deployment workflow expects the registration placeholder in Git.
+3. On a fresh checkout, copy the tracked template to the local Forge manifest. Skip this command if your registered manifest is already present.
+
+   ```sh
+   cp -n manifest.example.yml manifest.yml
+   ```
+
+   For a **new, unregistered app only**, run `forge register Synqra`. For an existing app, restore its registered `app.id` in the local manifest. Git ignores `manifest.yml`. Commit shared module and permission changes in `manifest.example.yml`, keep the registration placeholder there, and mirror those changes in your local file before deploying.
 4. Build, check and deploy the development version.
 
    ```sh

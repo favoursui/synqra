@@ -21,6 +21,8 @@ From a reviewed checkout containing the committed lockfile, run:
 ~~~sh
 npm install -g @forge/cli@latest
 forge login
+cp -n manifest.example.yml manifest.yml
+# Only for a new app with no existing registration
 forge register Synqra
 npm run verify:forge
 npm run deploy:dev
@@ -28,7 +30,7 @@ forge install --environment development --site YOUR-SITE.atlassian.net --product
 forge install --environment development --site YOUR-SITE.atlassian.net --product confluence
 ~~~
 
-Skip register if an app ID already exists. Registration changes the manifest; preserve that ID. For a previously installed app use the CLI upgrade flow, not another registration. Never run the commands against production during testing. Review all requested permissions. The helper command refuses to deploy if any local gate fails and does not install into a site. Use the official CLI install documentation if optional product enablement requires a different flow in your tenant.
+For an existing app, skip registration and preserve its ID in the ignored local `manifest.yml`. The deployment workflow creates its own manifest from `manifest.example.yml` and the repository variable. Keep shared changes in the template and sync those changes to your local copy. Registration changes the manifest; preserve that ID. For a previously installed app use the CLI upgrade flow, not another registration. Never run the commands against production during testing. Review all requested permissions. The helper command refuses to deploy if any local gate fails and does not install into a site. Use the official CLI install documentation if optional product enablement requires a different flow in your tenant.
 
 Official references reviewed November 25, 2026: https://developer.atlassian.com/platform/forge/cli-reference/register/, https://developer.atlassian.com/platform/forge/cli-reference/install/, https://developer.atlassian.com/platform/forge/cli-reference/deploy/, https://developer.atlassian.com/platform/forge/app-compatibility/, https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-models/, https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/, https://developer.atlassian.com/platform/forge/events-reference/confluence/, https://developer.atlassian.com/platform/forge/storage-reference/kvs-api/.
 

@@ -7,3 +7,10 @@ web/dist/
 .DS_Store
 
 .forge/
+
+# Registered Forge manifest and local build/test output
+/manifest.yml
+*.tsbuildinfo
+/coverage/
+/playwright-report/
+/test-results/

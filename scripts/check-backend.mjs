@@ -20,6 +20,6 @@ for(const {path} of imports){
  if(path.startsWith('node:'))continue;
  try{require.resolve(path);}catch{throw Error('Unresolved backend dependency: '+path);}
 }
-if(!existsSync('manifest.yml'))throw Error('Missing Forge manifest.');
+if(!existsSync('manifest.example.yml'))throw Error('Missing shared Forge manifest template.');
 console.log('Backend entry and local imports compiled successfully. External runtime modules resolve.');
 console.log('This is an offline compilation check, not Forge lint or a runtime integration test.');

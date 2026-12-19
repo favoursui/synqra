@@ -42,7 +42,7 @@ jobs:
             throw Error('Set the FORGE_APP_ID repository variable to your full registered app ARI.');
           }
           const path = 'manifest.yml';
-          const manifest = readFileSync(path, 'utf8');
+          const manifest = readFileSync('manifest.example.yml','utf8');
           const marker = '  # Run forge register to populate the app ID under your Atlassian account.';
           if (!manifest.includes(marker) || /^  id:/m.test(manifest)) throw Error('Unexpected manifest registration state.');
           writeFileSync(path, manifest.replace(marker, '  id: ' + id));
