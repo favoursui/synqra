@@ -5,8 +5,8 @@ export function validateCandidates(raw,reference,issue){
  const fenced = raw.trim().match(/^```(?:json)?[ \t]*\r?\n([\s\S]+?)\r?\n```$/i);
  let parsed;
  try { parsed = JSON.parse(fenced ? fenced[1] : raw); }
- catch { throw Error('Invalid AI response.'); }
- if(!parsed||!Array.isArray(parsed.findings)||parsed.findings.length>6)throw Error('Invalid AI response.');
+ catch { throw Object.assign(Error('Invalid AI response.'),{code:'INVALID_JSON'}); }
+ if(!parsed||!Array.isArray(parsed.findings)||parsed.findings.length>6)throw Object.assign(Error('Invalid AI response.'),{code:'INVALID_FINDINGS'});
  const findings=[],seen=new Set();let rejected=0;
  for(const f of parsed.findings){
   if(!f||typeof f!=='object'){rejected++;continue;}
@@ -20,7 +20,21 @@ export function validateCandidates(raw,reference,issue){
 
 export function responseText(response){
  const choice=response?.choices?.[0];
- if(!choice||choice.finish_reason!=='stop')throw Error('Incomplete AI response.');
+ const finish=String(choice?.finish_reason??'').toLowerCase();
+ const complete=['stop','end_turn','completed'].includes(finish);
+ const calls=choice?.message?.tool_calls;
+ if(!complete && !['tool_calls','tool_use','function_call'].includes(finish)){
+  const limit=['length','max_tokens','max_completion_tokens'].includes(finish);
+  throw Object.assign(Error('Incomplete AI response.'),{code:limit?'OUTPUT_LIMIT':'UNEXPECTED_FINISH'});
+ }
+ // This schema only transports data. Never dispatch model-supplied function calls.
+ if(calls?.length || !complete){
+  const fn=calls?.[0]?.function;
+  if(!Array.isArray(calls)||calls.length!==1||fn?.name!=='report_findings'){
+   throw Object.assign(Error('Invalid AI response.'),{code:'INVALID_REPORT'});
+  }
+  return typeof fn.arguments==='string'?fn.arguments:JSON.stringify(fn.arguments);
+ }
  const content=choice.message?.content;
  if(typeof content==='string')return content;
  if(Array.isArray(content)&&content.every(p=>p?.type==='text'&&typeof p.text==='string'))return content.map(p=>p.text).join('');

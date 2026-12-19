@@ -27,3 +27,19 @@ test('validates six contradictions and rejects oversized lists',()=>{
  assert.equal(check(rows).findings.length,6);
  assert.throws(()=>check([...rows,valid]),/Invalid AI response/);
 });
+
+test('accepts completed text and structured Forge reports through the same quote checks',()=>{
+ const report=(finish_reason:string,args:unknown,name='report_findings')=>responseText({choices:[{
+  finish_reason,message:{tool_calls:[{type:'function',function:{name,arguments:args}}]}
+ }]});
+ for(const finish_reason of ['stop','end_turn','STOP']){
+  assert.equal(responseText({choices:[{finish_reason,message:{content:json([valid])}}]}),json([valid]));
+ }
+ for(const raw of [report('tool_calls',{findings:[valid]}),report('tool_use',json([valid]))]){
+  assert.deepEqual(validateCandidates(raw,refText,issueText).findings,[valid]);
+  assert.equal(validateCandidates(raw,'unrelated',issueText).rejected,1);
+ }
+ assert.throws(()=>report('max_tokens',json([valid])),{code:'OUTPUT_LIMIT'});
+ assert.throws(()=>report('tool_calls',json([valid]),'other'),{code:'INVALID_REPORT'});
+ assert.throws(()=>report('content_filter',json([valid])),{code:'UNEXPECTED_FINISH'});
+});
