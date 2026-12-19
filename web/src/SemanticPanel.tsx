@@ -1,6 +1,6 @@
 import {invoke} from './invoke';
 import React,{useState} from 'react';
-import {Sparkles, ChevronDown, LoaderCircle, ArrowRight} from 'lucide-react';
+import {Bot, ChevronDown, LoaderCircle, ArrowRight} from 'lucide-react';
 import type {ScanResult} from '../../shared/workflow';
 type Candidate={topic:string;referenceQuote:string;issueQuote:string;reason:string};
 type Analysis={issueId:string;findings:Candidate[];rejected:number};
@@ -54,7 +54,7 @@ export function SemanticPanel({scan,live,busy,nav,onAssistant}:Props){
   }));
   const count=extras.reduce((sum,r)=>sum+r.findings.length,0);
   return scan.issues.length?<section className="panel ai-overview">
-   <div className="panelhead"><div><h2><Sparkles size={18}/> {extras.length?'Additional AI findings':'AI conflict analysis'}</h2>
+   <div className="panelhead"><div><h2><Bot size={18}/> {extras.length?'Additional AI findings':'AI conflict analysis'}</h2>
     <p>{loading?'Analyzing '+key+'…':extras.length?
      count+' additional findings across '+extras.length+' of '+scan.issues.length+' issues. Exact rule matches are excluded.':
      'Check for contradictions in written requirements, including permissions and exceptions.'}</p></div>
@@ -66,11 +66,11 @@ export function SemanticPanel({scan,live,busy,nav,onAssistant}:Props){
  }
  if(nav!=='Assistant')return null;
  return <section className="panel semantic-panel ai-analysis">
-  <div className="panelhead"><div><h2><Sparkles size={17}/> AI conflict analysis</h2><p>Compare written requirements against {scan.spec.title}. Review each suggestion before acting.</p></div><span className="pill">Preview</span></div>
+  <div className="panelhead"><div><h2><Bot size={17}/> AI conflict analysis</h2><p>Compare written requirements against {scan.spec.title}. Review each suggestion before acting.</p></div><span className="pill">Preview</span></div>
   {!live?<p className="scanmeta">Available in the installed Forge app. No AI requests are made in demo mode.</p>:!scan.issues.length?<p className="scanmeta">Scan a readable Jira issue first.</p>:<>
   <label className="semantic-select">Jira issue to analyze<select value={key} disabled={loading||busy} onChange={e=>{setKey(e.target.value);setConfirmed(false);setError('')}}>{scan.issues.map(i=><option key={i.id} value={i.id}>{i.id}: {i.title}</option>)}</select></label>
   <label className="check"><input type="checkbox" checked={confirmed} disabled={loading||busy} onChange={e=>setConfirmed(e.target.checked)}/><span>Send the current reference and selected issue text to Atlassian-hosted AI for analysis. Usage charges may apply.</span></label>
-  <button className="primary" disabled={!confirmed||loading||busy||!key} onClick={()=>void analyze()}>{loading?<><LoaderCircle className="ai-spin" size={17}/>Analyzing…</>:<><Sparkles size={17}/>{analysis?'Analyze again':'Analyze requirements'}</>}</button>
+  <button className="primary" disabled={!confirmed||loading||busy||!key} onClick={()=>void analyze()}>{loading?<><LoaderCircle className="ai-spin" size={17}/>Analyzing…</>:<><Bot size={17}/>{analysis?'Analyze again':'Analyze requirements'}</>}</button>
   {error&&<p role="alert" className="error">{error}</p>}
   {loading&&<p role="status" className="scanmeta">Comparing both sources and checking quotes…</p>}
   {analysis&&<div className="semantic-results">
