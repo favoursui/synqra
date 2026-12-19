@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {parseConfluencePage} from '../web/src/scan-input';
+import {parseConfluencePage,workspaceHost,scanError} from '../web/src/scan-input';
 
 const site = 'https://synqra.atlassian.net';
 
@@ -22,4 +22,20 @@ test('rejects links from another site and lookalike hosts', () => {
 test('rejects unsupported routes and embedded credentials', () => {
   assert.throws(() => parseConfluencePage(site + '/browse/ENG-12345?pageId=12345', site), /full browser URL/);
   assert.throws(() => parseConfluencePage('https://name@synqra.atlassian.net/wiki/spaces/ENG/pages/12345', site), /secure Confluence/);
+});
+
+test('shows only the workspace domain and handles missing context', () => {
+  assert.equal(workspaceHost(site+'/jira/apps?query=abc'), 'synqra.atlassian.net');
+  for (const input of [undefined,'','bad url','https://user@host.test','http://host.test']) {
+    assert.equal(workspaceHost(input), '');
+  }
+});
+
+test('explains a missing page without exposing the bridge wrapper or hiding other failures', () => {
+  const message=scanError(new Error('There was an error invoking the function - Cannot read Confluence page (404). Check permissions and installation.'),'Scan failed.');
+  assert.match(message,/current workspace/);
+  assert.doesNotMatch(message,/404|invoking/);
+  assert.match(scanError('Cannot read Confluence page (403).','Failed.'),/permissions/);
+  assert.equal(scanError(Error('Invalid issue key.'),'Failed.'),'Invalid issue key.');
+  assert.equal(scanError(undefined,'Failed.'),'Failed.');
 });

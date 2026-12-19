@@ -11,11 +11,18 @@ import {RovoPanel} from './RovoPanel';
 import {TrackedPanel} from './TrackedPanel';
 import {ContextGraph} from './ContextGraph';
 import {resolveTheme,pageMeta} from '../../shared/presentation.mjs';
-import {parseConfluencePage} from './scan-input';
+import {parseConfluencePage,workspaceHost,scanError} from './scan-input';
 import './style.css';
 const demoIssues=[sampleIssue,{...sampleIssue,id:'CAD-103',title:'Build trading validation',text:'Maximum slippage: 0.5%\nAPI version: v1\nRelease date: 2026-12-10'},{...sampleIssue,id:'CAD-104',title:'Configure session settings',text:'Session timeout: 1800 seconds'}];
 const demo=()=>assemble(sampleSpec,demoIssues);
 type Review={findingId:string;status:'review requested'|'dismissed';time:string;note:string};
+async function currentSite(){
+ if(window.parent===window)return '';
+ try{
+  const {view}=await import('@forge/bridge');
+  return (await view.getContext()).siteUrl??'';
+ }catch{return '';}
+}
 function App(){
  const [theme,setTheme]=useState<'light'|'dark'>(()=>{let saved=null;try{saved=localStorage.getItem('synqra.theme');}catch{}return resolveTheme(saved,typeof matchMedia==='function'?matchMedia('(prefers-color-scheme: dark)').matches:true);});
  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('synqra.theme',theme);}catch{}},[theme]);
@@ -25,12 +32,19 @@ function App(){
  const [history,setHistory]=useState<HistoryEntry[]>([]),[historyState,setHistoryState]=useState<'idle'|'loading'|'ready'|'error'>('idle');
  async function loadHistory(){setHistoryState('loading');try{if(window.parent===window)throw Error('Install Synqra in Jira.');setHistory(await invoke<HistoryEntry[]>('listHistory'));setHistoryState('ready');}catch{setHistoryState('error');}}
  const [discoveryNote,setDiscoveryNote]=useState('');
+ const [siteUrl,setSiteUrl]=useState('');
+ useEffect(()=>{
+  if(mode!=='live')return;
+  let active=true;
+  void currentSite().then(url=>{if(active)setSiteUrl(url)});
+  return ()=>{active=false};
+ },[mode]);
  async function livePageId(){
   if(window.parent===window)throw Error('Open Synqra from Jira Apps to scan live data.');
   if(/^\d{1,24}$/.test(page.trim()))return parseConfluencePage(page);
-  const {view}=await import('@forge/bridge');
-  const context=await view.getContext().catch(()=>undefined);
-  return parseConfluencePage(page,context?.siteUrl);
+  const site=siteUrl||await currentSite();
+  if(site)setSiteUrl(site);
+  return parseConfluencePage(page,site);
  }
  async function discover(){
   setBusy(true);setError('');setDiscoveryNote('');
@@ -44,7 +58,7 @@ function App(){
    }
    if(found.keys.length)setKeys(found.keys.join(', '));
    setDiscoveryNote(found.keys.length?`Found ${found.keys.length} linked issues. Review the issue keys before scanning.${found.limited?' Some links may have been omitted.':''}`:'No supported Jira links found. Enter issue keys manually.');
-  }catch(e){setError(e instanceof Error?e.message:'Link discovery failed.');}finally{setBusy(false);}
+  }catch(e){setError(scanError(e,'Link discovery failed.'));}finally{setBusy(false);}
  }
  const findings=result?.findings??[], status=(id:string)=>reviews.find(r=>r.findingId===id)?.status??'open';
  const visible=findings.filter(f=>filter==='all'||(filter==='open'?status(f.id)==='open':f.severity===filter));
@@ -72,7 +86,7 @@ function App(){
    if(scanResult.historySaved===false)setNotice('Scan completed, but history could not be saved.');
    if(nav==='Activity'&&mode==='live')await loadHistory();
   } catch(error){
-   const message=error instanceof Error?error.message:'Scan failed.';
+   const message=scanError(error,'Scan failed.');
    setError(result?message+' The previous scan is still displayed.':message);
   } finally {
    setBusy(false);
@@ -108,7 +122,7 @@ function App(){
   {busy&&<p className="notice" role="status">Working…</p>}
   {discoveryNote&&<p role="status" className="notice">{discoveryNote}</p>}
   {result&&<div className="scan-summary">
-   <p><strong>{result.spec.title}</strong> <span>Confluence · {result.spec.id}</span></p>
+   <p><span>Last successful scan · </span><strong>{result.spec.title}</strong> <span>Confluence · {result.spec.id}</span></p>
    <p>{result.issues.length} {result.issues.length===1?'issue':'issues'} read · {result.failures.length} unavailable · {new Date(result.scannedAt).toLocaleString()}</p>
   </div>}
   {result?.failures.map(f=><p className="error" key={f.issueId}>{f.issueId}: {f.message}</p>)}
