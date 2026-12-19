@@ -1,7 +1,7 @@
 import {invoke} from './invoke';
 import React,{useState,useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Activity,ArrowRight,CheckCircle2,FileText,GitCompareArrows,Globe,LayoutDashboard,Network,ScanLine,ShieldAlert,MessageSquare,History,Bookmark,Bot,Sun,Moon} from 'lucide-react';
+import {Activity,ArrowRight,CheckCircle2,FileText,GitCompareArrows,Globe,ExternalLink,LayoutDashboard,Network,ScanLine,ShieldAlert,MessageSquare,History,Bookmark,Bot,Sun,Moon} from 'lucide-react';
 import {sampleSpec,sampleIssue} from '../../shared/engine';
 import {assemble,parseIssueKeys,reviewText,type ScanResult,type Finding} from '../../shared/workflow';
 import type {HistoryEntry} from '../../shared/history';
@@ -33,6 +33,7 @@ function App(){
  async function loadHistory(){setHistoryState('loading');try{if(window.parent===window)throw Error('Install Synqra in Jira.');setHistory(await invoke<HistoryEntry[]>('listHistory'));setHistoryState('ready');}catch{setHistoryState('error');}}
  const [discoveryNote,setDiscoveryNote]=useState('');
  const [siteUrl,setSiteUrl]=useState('');
+ const host=workspaceHost(siteUrl);
  useEffect(()=>{
   if(mode!=='live')return;
   let active=true;
@@ -106,7 +107,14 @@ function App(){
   {mode==='live'&&<div className="scan-site">
    <Globe size={16} aria-hidden="true"/>
    <span>Current workspace</span>
-   <strong>{workspaceHost(siteUrl)||'Use pages and issues from this Jira site'}</strong>
+   {host?<a href={new URL('/',siteUrl).href} target="_blank" rel="noopener noreferrer"
+    aria-label={`Open ${host} in a new tab`}
+    onClick={event=>{
+     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+     event.preventDefault();
+     void openSource('/');
+    }}>{host}<ExternalLink size={13} aria-hidden="true"/></a>
+    :<span>Use pages and issues from this Jira site</span>}
   </div>}
   <form onSubmit={event=>{event.preventDefault();void scan();}}>
    <label>{mode==='demo'?'Confluence page ID':'Confluence page URL or ID'}

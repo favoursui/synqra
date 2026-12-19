@@ -78,5 +78,8 @@ main .panel .check input{width:17px;height:17px;margin-top:2px;cursor:pointer}
 @keyframes rotate-ai{to{transform:rotate(360deg)}}
 
 .scan-site{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:14px;font-size:13px;color:var(--tone-bdc9cd)}
-.scan-site svg,.scan-site strong{color:var(--tone-9ce8ce)}
-.scan-site strong{background:var(--tone-20332f);border-radius:6px;padding:4px 8px;overflow-wrap:anywhere;font-weight:600}
+.scan-site svg,.scan-site a{color:var(--tone-9ce8ce)}
+.scan-site a{display:inline-flex;align-items:center;gap:6px;min-width:0;text-underline-offset:3px;background:var(--tone-20332f);border-radius:6px;padding:4px 8px;overflow-wrap:anywhere;font-weight:600}
+.scan-site a:hover{background:var(--tone-1c3632);text-decoration-thickness:2px}
+.scan-site a:focus-visible{outline:2px solid var(--tone-83dfbe);outline-offset:3px}
+.scan-site a svg{flex:none}
