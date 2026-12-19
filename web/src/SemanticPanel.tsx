@@ -47,6 +47,23 @@ export function SemanticPanel({scan,live,busy,nav,onAssistant}:Props){
   }catch{setError('AI analysis could not be completed. Try again or use the rule-based findings.');}
   finally{setLoading(false);}
  }
+ if(nav==='Overview' && live){
+  const extras=Object.values(reports).map(report=>({
+   ...report,findings:report.findings.filter(f=>!scan.findings.some(rule=>
+    rule.issueId===report.issueId && rule.evidence[0]===f.referenceQuote && rule.evidence[1]===f.issueQuote))
+  }));
+  const count=extras.reduce((sum,r)=>sum+r.findings.length,0);
+  return scan.issues.length?<section className="panel ai-overview">
+   <div className="panelhead"><div><h2><Sparkles size={18}/> {extras.length?'Additional AI findings':'AI conflict analysis'}</h2>
+    <p>{loading?'Analyzing '+key+'…':extras.length?
+     count+' additional findings across '+extras.length+' of '+scan.issues.length+' issues. Exact rule matches are excluded.':
+     'Check for contradictions in written requirements, including permissions and exceptions.'}</p></div>
+    <button className="secondary" onClick={onAssistant}>{extras.length?'View analysis':'Open Assistant'} <ArrowRight size={16}/></button>
+   </div>
+   {extras.filter(r=>r.findings.length).map(r=><div key={r.issueId}><h3>{r.issueId}</h3>
+    <Findings pageId={scan.spec.id} issueId={r.issueId} items={r.findings}/></div>)}
+  </section>:null;
+ }
  if(nav!=='Assistant')return null;
  return <section className="panel semantic-panel ai-analysis">
   <div className="panelhead"><div><h2><Sparkles size={17}/> AI conflict analysis</h2><p>Compare written requirements against {scan.spec.title}. Review each suggestion before acting.</p></div><span className="pill">Preview</span></div>
