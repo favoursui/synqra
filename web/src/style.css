@@ -45,3 +45,12 @@ main{align-self:start;margin:0 auto;min-width:0}
 }
 .scan-summary strong { color: var(--tone-e8eced); }
 .scan-summary span { margin-inline-start: 8px; }
+
+/* Scan and assistant reading surfaces */
+main .panel p,main .finding small,.sidebar .nav,main .panel label,main .metric div{font-size:14px;line-height:1.55}
+main .panel select,main .panel .secondary,main .panel input,main .shortcut small{font-size:13px}
+main .panel select,.semantic-select{min-width:0;max-width:100%}
+main .panel .semantic-select{width:min(100%,620px)}
+main .panel .semantic-select select{padding:11px 12px;width:100%;text-overflow:ellipsis}
+main .panel .check{cursor:pointer;align-items:flex-start;max-width:780px}
+main .panel .check input{width:17px;height:17px;margin-top:2px;cursor:pointer}
