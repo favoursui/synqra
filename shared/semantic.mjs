@@ -6,7 +6,7 @@ export function validateCandidates(raw,reference,issue){
  let parsed;
  try { parsed = JSON.parse(fenced ? fenced[1] : raw); }
  catch { throw Error('Invalid AI response.'); }
- if(!parsed||!Array.isArray(parsed.findings)||parsed.findings.length>4)throw Error('Invalid AI response.');
+ if(!parsed||!Array.isArray(parsed.findings)||parsed.findings.length>6)throw Error('Invalid AI response.');
  const findings=[],seen=new Set();let rejected=0;
  for(const f of parsed.findings){
   if(!f||typeof f!=='object'){rejected++;continue;}

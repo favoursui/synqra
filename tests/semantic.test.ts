@@ -20,3 +20,10 @@ test('accepts a single JSON code fence around otherwise valid evidence', () => {
  assert.equal(validateCandidates(output,refText,issueText).findings.length,1);
  assert.throws(() => validateCandidates('Narration\n' + output,refText,issueText), /Invalid AI response/);
 });
+
+test('validates six contradictions and rejects oversized lists',()=>{
+ const rows=Array.from({length:6},(_,i)=>({...valid,referenceQuote:refText+i,issueQuote:issueText+i}));
+ const check=(items:typeof rows)=>validateCandidates(json(items),rows.map(r=>r.referenceQuote).join(' '),rows.map(r=>r.issueQuote).join(' '));
+ assert.equal(check(rows).findings.length,6);
+ assert.throws(()=>check([...rows,valid]),/Invalid AI response/);
+});
