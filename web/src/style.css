@@ -76,3 +76,7 @@ main .panel .check input{width:17px;height:17px;margin-top:2px;cursor:pointer}
 @media(max-width:760px){.quote-grid{grid-template-columns:1fr;gap:0}.ai-overview .panelhead{flex-wrap:wrap}.ai-card summary{padding:12px;font-size:15px}.ai-body{padding:0 12px 12px}}
 @media(prefers-reduced-motion:no-preference){.ai-spin{animation:rotate-ai 1s linear infinite}}
 @keyframes rotate-ai{to{transform:rotate(360deg)}}
+
+.scan-site{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;margin-top:14px;font-size:13px;color:var(--tone-bdc9cd)}
+.scan-site svg,.scan-site strong{color:var(--tone-9ce8ce)}
+.scan-site strong{background:var(--tone-20332f);border-radius:6px;padding:4px 8px;overflow-wrap:anywhere;font-weight:600}

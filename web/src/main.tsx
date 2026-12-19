@@ -1,7 +1,7 @@
 import {invoke} from './invoke';
 import React,{useState,useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Activity,ArrowRight,CheckCircle2,FileText,GitCompareArrows,LayoutDashboard,Network,ScanLine,ShieldAlert,MessageSquare,History,Bookmark,Bot,Sun,Moon} from 'lucide-react';
+import {Activity,ArrowRight,CheckCircle2,FileText,GitCompareArrows,Globe,LayoutDashboard,Network,ScanLine,ShieldAlert,MessageSquare,History,Bookmark,Bot,Sun,Moon} from 'lucide-react';
 import {sampleSpec,sampleIssue} from '../../shared/engine';
 import {assemble,parseIssueKeys,reviewText,type ScanResult,type Finding} from '../../shared/workflow';
 import type {HistoryEntry} from '../../shared/history';
@@ -103,6 +103,11 @@ function App(){
     ?'Explore the sample scan below, or switch to Live to compare your own work.'
     :'Enter a Confluence page, then find its linked Jira issues or enter up to eight issue keys.'}</p>
   </div></div>
+  {mode==='live'&&<div className="scan-site">
+   <Globe size={16} aria-hidden="true"/>
+   <span>Current workspace</span>
+   <strong>{workspaceHost(siteUrl)||'Use pages and issues from this Jira site'}</strong>
+  </div>}
   <form onSubmit={event=>{event.preventDefault();void scan();}}>
    <label>{mode==='demo'?'Confluence page ID':'Confluence page URL or ID'}
     <input required disabled={mode==='demo'||busy} value={page} placeholder="Paste a page URL or enter its ID" onChange={event=>{
