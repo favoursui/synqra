@@ -48,9 +48,35 @@ function App(){
  const findings=result?.findings??[], status=(id:string)=>reviews.find(r=>r.findingId===id)?.status??'open';
  const visible=findings.filter(f=>filter==='all'||(filter==='open'?status(f.id)==='open':f.severity===filter));
  const focus=visible.find(f=>f.id===selected)??visible[0];
- const changeMode=(m:'demo'|'live')=>{setMode(m);setPage(m==='demo'?'10001':'');setKeys(m==='demo'?'CAD-102, CAD-103, CAD-104':'');setDiscoveryNote('');setHistory([]);setHistoryState('idle');if(m==='live'&&nav==='Activity')void loadHistory();setResult(m==='demo'?demo():null);setSelected('');setError('');setNotice('');setConfirm(false);setReviews([]);};
+ const changeMode=(m:'demo'|'live')=>{if(m===mode)return;setMode(m);setPage(m==='demo'?'10001':'');setKeys(m==='demo'?'CAD-102, CAD-103, CAD-104':'');setDiscoveryNote('');setHistory([]);setHistoryState('idle');if(m==='live'&&nav==='Activity')void loadHistory();setResult(m==='demo'?demo():null);setSelected('');setError('');setNotice('');setConfirm(false);setReviews([]);};
  const resetReview=()=>{setConfirm(false);setNotice('');setError('');};
- async function scan(){setBusy(true);resetReview();setResult(null);setSelected('');setReviews([]);try{const selectedKeys=parseIssueKeys(keys);if(mode==='demo'){setResult(assemble(sampleSpec,demoIssues.filter(i=>selectedKeys.includes(i.id)),selectedKeys.filter(k=>!demoIssues.some(i=>i.id===k)).map(issueId=>({issueId,message:'Issue not in demo workspace.'}))));return;}if(window.parent===window)throw Error('Live scans require the installed Forge app inside Jira.');const {invoke}=await import('@forge/bridge');const scanResult=await invoke<ScanResult>('scanWorkspace',{issueKeys:keys,pageId:await livePageId()});setResult(scanResult);if(scanResult.historySaved===false)setNotice('Scan completed, but history could not be saved.');if(nav==='Activity')await loadHistory();}catch(e){setError(e instanceof Error?e.message:'Scan failed.');}finally{setBusy(false);}}
+ async function scan(){
+  setBusy(true);
+  resetReview();
+  try {
+   const selectedKeys=parseIssueKeys(keys);
+   let scanResult: ScanResult;
+   if(mode==='demo'){
+    const selectedIssues=demoIssues.filter(issue=>selectedKeys.includes(issue.id));
+    const unavailable=selectedKeys.filter(key=>!demoIssues.some(issue=>issue.id===key));
+    scanResult=assemble(sampleSpec,selectedIssues,unavailable.map(issueId=>({issueId,message:'Issue not in demo workspace.'})));
+   } else {
+    const pageId=await livePageId();
+    const {invoke}=await import('@forge/bridge');
+    scanResult=await invoke<ScanResult>('scanWorkspace',{issueKeys:keys,pageId});
+   }
+   setResult(scanResult);
+   setSelected('');
+   setReviews([]);
+   if(scanResult.historySaved===false)setNotice('Scan completed, but history could not be saved.');
+   if(nav==='Activity'&&mode==='live')await loadHistory();
+  } catch(error){
+   const message=error instanceof Error?error.message:'Scan failed.';
+   setError(result?message+' The previous scan is still displayed.':message);
+  } finally {
+   setBusy(false);
+  }
+ }
  async function request(f:Finding){if(!result||!confirm||busy||status(f.id)!=='open')return;setBusy(true);setError('');setNotice('');try{let note='Simulated review; no Jira data changed.';if(mode==='live'){const {invoke}=await import('@forge/bridge');const receipt=await invoke<{commentId:string;issueId:string;historySaved?:boolean}>('requestReview',{pageId:result.spec.id,issueKey:f.issueId,finding:f,confirmed:true});note=`Jira comment ${receipt.commentId} created on ${receipt.issueId}.`;if(receipt.historySaved===false)note+=' Personal history could not be saved.';}setReviews(old=>[{findingId:f.id,status:'review requested',time:new Date().toISOString(),note},...old]);setNotice(note);setConfirm(false);}catch(e){setError(e instanceof Error?e.message:'Review request not confirmed. Check Jira before retrying. Duplicate protection may delay another request.');}finally{setBusy(false);}}
  const dismiss=(f:Finding)=>{setReviews(old=>[{findingId:f.id,status:'dismissed',time:new Date().toISOString(),note:'Dismissed for this scan only.'},...old]);setConfirm(false);setNotice('Dismissed for this scan only; source data unchanged.');};
  async function openSource(path:string){try{const {router}=await import('@forge/bridge');await router.open(path);}catch(e){setError(e instanceof Error?e.message:'Unable to open source.');}}
@@ -80,6 +106,10 @@ function App(){
   </form>
   {busy&&<p className="notice" role="status">Working…</p>}
   {discoveryNote&&<p role="status" className="notice">{discoveryNote}</p>}
+  {result&&<div className="scan-summary">
+   <p><strong>{result.spec.title}</strong> <span>Confluence · {result.spec.id}</span></p>
+   <p>{result.issues.length} issues read · {result.failures.length} unavailable · {new Date(result.scannedAt).toLocaleString()}</p>
+  </div>}
   {result?.failures.map(f=><p className="error" key={f.issueId}>{f.issueId}: {f.message}</p>)}
  </section>}{error&&<p role="alert" className="error app-message">{error}</p>}{notice&&<p role="status" className="notice app-message">{notice}</p>}
  {nav==='Overview'&&<div className="stats">{[['Resources compared',result?String(result.issues.length+1):'N/A',FileText],['Open findings',result?String(findings.filter(f=>status(f.id)==='open').length):'N/A',ShieldAlert],['Review requests',result?String(reviews.filter(r=>r.status==='review requested').length):'N/A',MessageSquare]].map(([label,value,Icon])=>{const I=Icon as typeof Activity;return <div className="panel metric" key={String(label)}><div>{String(label)}<I size={18}/></div><strong>{String(value)}</strong></div>})}</div>}
