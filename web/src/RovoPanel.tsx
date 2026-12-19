@@ -11,7 +11,7 @@ export function RovoPanel({scan,live,busy}:{scan:ScanResult;live:boolean;busy:bo
   setOpening(true);setMessage('');
   try{
    const {rovo}=await import('@forge/bridge');
-   if(!await rovo.isEnabled()){setMessage('Rovo is not enabled on this site.');return;}
+   if(!await rovo.isEnabled()){setMessage('Rovo Chat is unavailable on this site. Ask your Atlassian admin about access, or test this agent on a Rovo-enabled site.');return;}
    await rovo.open({type:'forge',agentName:'Synqra Assistant',agentKey:'synqra-agent',prompt:buildAgentPrompt({pageId:scan.spec.id,issueKey})});
   }catch{setMessage('Unable to open Rovo. Check your installation and Rovo access.');}
   finally{setOpening(false);}
